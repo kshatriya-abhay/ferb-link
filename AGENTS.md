@@ -46,7 +46,20 @@ Follow the code principles of [pstack](https://github.com/cursor/plugins/tree/ma
 
 ## This project's rules
 
-The project's own rules come first, and aren't repeated here:
+These come first where they and the principles above differ.
+
+The laptop side of Ferb (Ferb's repo, `on-device-assistant`): `server/` runs llama.cpp's `llama-server` as a systemd user service (`mise run server:*`), and `companion/` is Ferb Link, the Android app that holds the INTERNET permission Ferb must never have (`mise run companion:*`). Ferb calls it through `LinkContract`; Ferb keeps its own copy of those names, so change both together and bump `LinkContract.VERSION` when a meaning changes.
+
+### Models run one at a time
+Never start the server or any other model, or run a Gradle build, while Ferb's bench runs (`server:start` checks the bench's lock at `$FERB_REPO/build/bench/.lock`), and never send it several requests at once when timing it. Running models side by side ruins every timing and can push the laptop into swap.
+
+### Testing
+`mise run companion:test` (unit and contract tests, no model, server or phone) runs on every change. Model evaluations (`companion:harness`, clip runs, `server:chat`) run only when tuning a prompt or tool config, and a miss they find becomes a unit test. End to end (`server:ping`, Ferb's phone smoke checklist) runs only before an install-worthy release. After changing `LinkContract`, run `mise run companion:contract-write`, review the diff in `contract/v1/`, and tell Ferb's session to sync. Gradle: `--no-daemon`, never `./gradlew --stop`. Details: companion/README.md, Testing.
+
+### Credits
+When adding a model, library or tool, add it to the Credits section of `README.md` in the same commit.
+
+### Docs
 - [README.md](README.md): what Ferb Link is, and Build from source.
 - [companion/README.md](companion/README.md): the app, its contract with Ferb, and its tests.
 - [server/README.md](server/README.md): the model server.
