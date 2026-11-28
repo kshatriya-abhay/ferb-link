@@ -156,6 +156,7 @@ Ferb Link's screens, its contract with Ferb, and its tests are in [companion/REA
 | [Kotlin coroutines](https://github.com/Kotlin/kotlinx.coroutines) | Apache-2.0 | Background work |
 | [Kotlin serialization](https://github.com/Kotlin/kotlinx.serialization), [Guava ListenableFuture](https://github.com/google/guava), [JetBrains annotations](https://github.com/JetBrains/java-annotations), [JSpecify](https://github.com/jspecify/jspecify), [Error Prone annotations](https://github.com/google/error-prone) | Apache-2.0 | Pulled in by AndroidX; listed with the rest in the app's Open-source licences |
 | [JUnit 4](https://junit.org/junit4/), [Truth](https://github.com/google/truth), [JSON-java](https://github.com/stleary/JSON-java), [Robolectric](https://robolectric.org) | EPL-1.0, Apache-2.0, Public domain, MIT | Tests only (not shipped) |
+| [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan | MIT | The code principles agents follow here ([AGENTS.md](AGENTS.md)); not part of the app or server |
 
 ## License
 
