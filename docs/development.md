@@ -1,6 +1,6 @@
 # Development
 
-Building, testing and the unit tests are in [companion/README.md](../companion/README.md), Testing. This page covers the test emulator and releases.
+Building, testing and the unit tests are in [companion/README.md](../companion/README.md), Testing. This page covers the test emulator, Google's Android CLI, and releases.
 
 ## The test emulator
 
@@ -13,6 +13,16 @@ For trying the app when the phone isn't on adb, and for `rc:check`: the official
 - Once: `sdkmanager --install emulator "system-images;android-36;google_apis;x86_64"`, and `/dev/kvm` usable by you.
 
 What it can't do, so the phone stays the final check: AICore and Gemini Nano; the real assist key (the power button); the microphone (no recording, so no voice); Tailscale, so it can't reach your computer's server (Ferb Link shows "can't reach"); and real-device speed. arm64-only libraries run through the image's ARM translation, slower than on the phone.
+
+## Android CLI
+
+Google's [Android CLI](https://developer.android.com/tools/agents/android-cli) (`android`) drives the test emulator's UI and analyzes builds, as in Ferb's repo (`scripts/`, of which these are copies). It isn't used to build, install on the phone, or start the emulator: those stay mise, Gradle and `release/emu.sh`.
+
+- **Version:** pinned in `release/android-cli.version` (1.1.16919734). Another version runs, with a warning: its commands may have changed.
+- **Usage data:** every call passes `--no-metrics`, the documented opt-out (`release/android-cli.sh`, `release/rc-ui.py`). `~/.androidrc` isn't documented to cover it, so the scripts don't rely on it.
+- **The UI:** `release/rc-ui.py` (rc:check's helper: `has`, `tap`, `wait`, `gone`, `dump`, `type`, `key`, `shot`) reads the screen with `android layout`, taps with `android input tap` selectors (`text=…`, `desc=…`), types with `android input text` into the focused field (replacing its text), and saves screenshots with `android screen capture`. Selectors match any label containing theirs, whatever the case, and can't hold a comma, so a label with a comma, or contained in another on screen, is tapped at its centre with adb instead. Just after a tap, `android layout` can list only the status bar; the helper asks again. Waking the screen stays adb's.
+- **Analysis:** `mise run analyze` (`release/analyze.sh`) builds the smoke build's app bundle (only the bundle carries R8's metadata) and runs `android analyze` on it: it prints the DEX size and R8's shrinking, optimization and obfuscation, and fails on a keep-rule finding or warning not in `release/analyze-baseline.json` (empty: 1.1 reports none for Ferb Link). It isn't a reflection check: `release/check-reflection.sh` stays that.
+- **Not used in scripts:** `android update`, delta install (`android install`, `android run`), remote devices, and `signals`.
 
 ## Releasing
 

@@ -37,7 +37,7 @@ SDK=${ANDROID_HOME:-$HOME/Android/Sdk}; SDK=${SDK/#\~/$HOME}
 export ANDROID_HOME=$SDK
 IMAGE="system-images;android-36;google_apis;x86_64"
 SERIAL=emulator-5554  # release/emu.sh's
-UI="$ROOT/release/rc-ui.py"
+UI="$ROOT/release/rc-ui.py"  # the emulator's UI, through Google's Android CLI (release/android-cli.sh)
 AAPT2=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)/aapt2
 
 # --- rc:check phone: the user's answer to the phone checklist, for the APK the record is for. ---
@@ -61,6 +61,8 @@ if [ "${1:-}" = phone ]; then
 fi
 
 [ -f "$RC_APK" ] || fail "No $RC_APK: mise run companion:release first"
+. "$ROOT/release/android-cli.sh"
+android_cli_check || fail "rc:check drives the emulator with the android CLI"
 # The record names the version the APK itself says (with RC_APK set, it needn't be the tree's).
 VERSION=$("$AAPT2" dump badging "$RC_APK" | sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p")
 
@@ -138,10 +140,10 @@ jev() { # a fake key and a $2 limit, through Jev's card under Advanced (never te
   # With no key yet, Jev's switch opens the key and limit.
   python3 "$UI" "$SERIAL" tap "Let Ferb use Jev" || { echo "No Jev card"; return 1; }
   python3 "$UI" "$SERIAL" tap "TypeSafe key" || { echo "No key field"; return 1; }
-  a shell input text "rc-check-not-a-real-typesafe-key"
+  python3 "$UI" "$SERIAL" type "rc-check-not-a-real-typesafe-key" || { echo "Couldn't type the key"; return 1; }
   python3 "$UI" "$SERIAL" tap "Spending limit" || { echo "No limit field"; return 1; }
-  a shell input keyevent KEYCODE_MOVE_END; for _ in 1 2 3 4 5 6; do a shell input keyevent KEYCODE_DEL; done
-  a shell input text 2
+  # Typing replaces the field's text: the default limit goes.
+  python3 "$UI" "$SERIAL" type 2 || { echo "Couldn't type the limit"; return 1; }
   python3 "$UI" "$SERIAL" tap "Save" || { echo "No Save"; return 1; }
   python3 "$UI" "$SERIAL" wait "Key and spending limit" || { echo "Jev's key wasn't saved"; return 1; }
 }

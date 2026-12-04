@@ -325,6 +325,12 @@ description = "Build the release APK and sign it with the release key (asks for 
 raw = true
 run = "release/release.sh"
 
+[tasks.analyze]
+tools = { java = "temurin-21" }
+description = "Google's Android CLI on the smoke build's app bundle: DEX size and R8's metrics, and no keep-rule finding or warning beyond release/analyze-baseline.json (mise run analyze update writes it)"
+usage = 'arg "[update]" help="update: write the current findings as the baseline"'
+run = 'release/analyze.sh ${usage_update:-}'
+
 [tasks."emu:start"]
 description = "Boot the test emulator headless (AVD ferb-test, made on first use) and print its serial; reuses a running one"
 run = "release/emu.sh start"

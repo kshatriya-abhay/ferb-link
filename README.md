@@ -150,6 +150,7 @@ Ferb Link's screens, its contract with Ferb, and its tests are in [companion/REA
 | [Jev](https://docs.typesafe.ai) by TypeSafe AI | Cloud API (TypeSafe's terms), no weights | Picks the tool for Ferb when the user turns it on (`decide`; off by default, the user's own TypeSafe key) |
 | [qrencode](https://fukuchi.org/works/qrencode/) | LGPL-2.1 (library), GPL (tool) | `server:pair`'s QR code (optional, installed separately) |
 | [Tailscale](https://tailscale.com) | BSD-3-Clause (client) | The network between phone and computer (installed separately) |
+| [Android CLI](https://developer.android.com/tools/agents/android-cli) by Google | [Android SDK Terms of Service and License Agreement](https://developer.android.com/studio/terms), shown on its first run; usage data off (`--no-metrics`) | A development tool, not shipped: drives the test emulator's UI for rc:check, and analyzes the release build (`mise run analyze`; installed separately) |
 | [AndroidX](https://developer.android.com/jetpack/androidx) (Compose, Material 3, Lifecycle, Core) | Apache-2.0 | Ferb Link's interface |
 | [Material Components for Android](https://github.com/material-components/material-components-android) | Apache-2.0 | The Material 3 window theme behind Compose |
 | [Material Icons and Symbols](https://github.com/google/material-design-icons) | Apache-2.0 | Icons, including the app icon ("link") and the mic |

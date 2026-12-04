@@ -56,6 +56,8 @@ Never start the server or any other model, or run a Gradle build, while Ferb's b
 ### Testing
 `mise run companion:test` (unit and contract tests, no model, server or phone) runs on every change. Model evaluations (`companion:harness`, clip runs, `server:chat`) run only when tuning a prompt or tool config, and a miss they find becomes a unit test. End to end (`server:ping`, Ferb's phone smoke checklist) runs only before an install-worthy release. After changing `LinkContract`, run `mise run companion:contract-write`, review the diff in `contract/v1/`, and tell Ferb's session to sync. Gradle: `--no-daemon`, never `./gradlew --stop`. Details: companion/README.md, Testing.
 
+Agents drive the test emulator's UI with Google's Android CLI through `release/rc-ui.py` (`has`, `tap`, `wait`, `type`, `key`, `shot`), as rc:check does, and analyze the release build with `mise run analyze`; every call passes `--no-metrics`, and the CLI's version is pinned (docs/development.md, Android CLI).
+
 A release is published only after the exact signed APK passes `mise run rc:check` on the test emulator (an upgrade from the last release with its data, a fresh install, and Ferb's last release beside it, each with an empty crash buffer), and the user confirms the phone checklist with `mise run rc:check phone`; `companion:publish` refuses without a passing `.rc` record. Steps: docs/development.md, Releasing.
 
 ### Credits
