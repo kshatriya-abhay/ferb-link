@@ -9,6 +9,7 @@ For trying the app when the phone isn't on adb, and for `rc:check`: the official
 - `mise run emu:start` boots it (AVD `ferb-test`, Pixel 7 sized, Android 16 / API 36 Google APIs x86_64; created on first use) and prints its serial, `emulator-5554`. With it already running it only prints the serial. `mise run emu:stop` stops it. Ferb's repo has the same two tasks for the same emulator.
 - Always `adb -s emulator-5554`, never `adb` alone, so the phone and the emulator never mix.
 - One model or emulator at a time: it holds Ferb's bench lock while it runs (the bench refuses, and it refuses while the bench runs), and it won't start while the model server has a model loaded (`mise run server:unload` first). A request from the phone can still load the model while it runs.
+- One emulator on the laptop, whichever project starts it (two can run it out of memory): the emulator holds `/tmp/android-emulator.lock` for its whole life, shared with other projects (Aligner Trackr), so its exit or a crash frees it. A start refuses while another emulator holds it, and says whose from `/tmp/android-emulator.owner` and how to stop it; `EMU_LOCK_WAIT=<seconds>` waits that long instead. If the emulator on 5554 was started by another project (Aligner Trackr also runs an AVD named `ferb-test` there), `emu:start` says so and uses it.
 - Its data stays between starts (it never saves a snapshot, so each start is a cold boot); `rc:check` removes both apps first.
 - Once: `sdkmanager --install emulator "system-images;android-36;google_apis;x86_64"`, and `/dev/kvm` usable by you.
 
